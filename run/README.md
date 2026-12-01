@@ -4,7 +4,7 @@ These are tools to help users run the model.
 ## Cloning
 To clone the ESM4 model please use the recursive option
 ```bash
-git clone --recursive https://github.com/NOAA-GFDL/ESM4.git esm45_pubrel_branch
+git clone --recursive -b esm45_pubrel https://github.com/NOAA-GFDL/ESM4.git esm45_pubrel_branch
 ```
 
 ## Compiling
