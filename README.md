@@ -13,6 +13,11 @@ git clone --recursive -b esm45_pubrel https://github.com/NOAA-GFDL/ESM4.git esm4
 cd esm45_pubrel
 ```
 
+Or for AM45 model:
+```bash
+git clone --recursive -b am45_pubrel https://github.com/NOAA-GFDL/ESM4.git am45_pubrel_branch
+```
+
 ## Container
 
 ### Pulling the container

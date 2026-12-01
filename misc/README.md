@@ -1,10 +1,16 @@
-# A set of tools to help users build and run ESM4 using this repo 
+# A set of tools to help users build and run ESM4.5/AM4.5 using this repo 
 These are tools to help users build and run the model.
 
 ## Cloning
-To clone the ESM4 model please use the recursive option
+To clone the ESM45/AM45 models please use the recursive option.
+ESM45:
 ```bash
-git clone --recursive https://github.com/NOAA-GFDL/ESM4.git esm45_pubrel_branch
+git clone --recursive -b esm45_pubrel https://github.com/NOAA-GFDL/ESM4.git esm45_pubrel_branch
+```
+
+AM45:
+```bash
+git clone --recursive -b am45_pubrel https://github.com/NOAA-GFDL/ESM4.git am45_pubrel_branch
 ```
 
 ## Compiling
@@ -19,6 +25,12 @@ For example to build the executable for ESM4.5 on the machine "gaea" run the com
 cd esm45_pubrel_branch/misc
 ./scratch-build.bash -m ncrc5 -p inteloneapi252 -t prod-openmp -f esm45 -d ../build
 ```
+
+For AM4.5 run the command:                                   
+                                                                                                                        
+```bash                                                                                                                 
+./scratch-build.bash -m ncrc5 -p inteloneapi252 -t prod-openmp -f am45 -d ../build                                     
+```                                                              
 
 For the above command to work the following files should exist in directory misc/tested_platforms/ncrc5/
 
@@ -52,16 +64,30 @@ cd esm45_pubrel_branch/misc
 ```
 
 ## Model running
-A work directory needed for running the model can be obtained from
-ftp://data1.gfdl.noaa.gov/users/ESM4/ESM4Documentation/GFDL-ESM4/inputData/ESM4_rundir.tar.gz
+A work directory needed for running the ESM4.5 model can be obtained from
+```bash
+#WARNING: The file size is 42GB. To get the data and run the model you would need at least 200GB free space.
+wget ftp://data1.gfdl.noaa.gov/users/ESM4/ESM4Documentation/GFDL-ESM4p5/inputData/ESM4.5-picontrol_rundir.tar.gz
+tar zxvf ESM4.5-picontrol_rundir.tar.gz
+run_directory=ESM4.5-picontrol_rundir
+```
+
 
 The directory contains input.nml as the namelist, various input tables needed
 for running the model, and model input files in a folder called INPUT/.  There
 is also a directory named RESTART/ that should be empty at the beginning of
 each run. 
 
-There is a skeleton of a run script named [run/ESM4_run.sh](https://github.com/NOAA-GFDL/ESM4/blob/master/run/ESM4_run.sh).  You must update this
+There is a skeleton of a run script named [run/ESM45_run.bash](https://github.com/NOAA-GFDL/ESM4/blob/esm45_pubrel/run/ESM45_run.bash).  You must update this
 script to run the model.  Include a path to the work directory and the executable.
 You should also update the program you need to run the model on your system.  The
 default for this script is `srun`.
+
+To run AM4.5 model the following additional files must be copied inside $run_directory/INPUT/
+
+nh4os.nc
+phos.nc
+sos.nc
+co2_data.nc
+hadisst_ice.data.nc
 

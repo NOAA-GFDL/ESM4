@@ -34,3 +34,7 @@
 [submodule "src/mkmf"]
 	path = src/mkmf
 	url = https://github.com/NOAA-GFDL/mkmf.git
+[submodule "src/ocean_slab"]
+	path = src/ocean_slab
+	url = https://github.com/NOAA-GFDL/ocean_slab.git
+	branch = oceanslab_esm45

@@ -133,7 +133,7 @@ if [[ $flavor =~ "om5" ]] ; then
 
     make $makeflags $openmpflag MOM6SIS2
 
-elif [[ $flavor =~ "esm45" ]] ; then
+elif [[ $flavor =~ "m45" ]] ; then
     ##Make land lib
     mkdir -p $exec_dir/lm42
     pushd $exec_dir/lm42
@@ -181,29 +181,93 @@ elif [[ $flavor =~ "esm45" ]] ; then
       exit 1
     fi
 
-    popd
-    mkdir -p $exec_dir/coupler_esm45
-    pushd $exec_dir/coupler_esm45
-    rm -f path_names
-    $srcdir/mkmf/bin/list_paths $srcdir/{FMScoupler/shared/,FMScoupler/full/}/
-    #
-    #compile and link
-    #
-    #$srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms -I../mom6 -I../sis2 -I../lm42 -I../am42 -I../fv3" -p esm45 -l "-L../fms -lfms -L../mom6 -lmom6 -L../sis2 -lsis2 -L../lm42 -llm42 -L../am42 -lam42 -L../fv3 -lfv3" -c " " path_names
-    #make $makeflags $openmpflag esm45
-    #exit 0
-    #
-    #Or just compile the coupler and link later
-    #
-    $srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms -I../mom6 -I../sis2 -I../lm42 -I../am42 -I../fv3" -p libcoupler_esm45.a -c " " path_names
-    make $makeflags $openmpflag libcoupler_esm45.a
-    popd
+    ##Make coupler and build executable
+    if [[ $flavor =~ "esm45" ]] ; then
+      popd
+      mkdir -p $exec_dir/coupler_esm45
+      pushd $exec_dir/coupler_esm45
+      rm -f path_names
+      $srcdir/mkmf/bin/list_paths $srcdir/{FMScoupler/shared/,FMScoupler/full/}/
+      #
+      #compile and link
+      #
+      #$srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms -I../mom6 -I../sis2 -I../lm42 -I../am42 -I../fv3" -p esm45 -l "-L../fms -lfms -L../mom6 -lmom6 -L../sis2 -lsis2 -L../lm42 -llm42 -L../am42 -lam42 -L../fv3 -lfv3" -c " " path_names
+      #make $makeflags $openmpflag esm45
+      #exit 0
+      #
+      #Or just compile the coupler and link later
+      #
+      $srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms -I../mom6 -I../sis2 -I../lm42 -I../am42 -I../fv3" -p libcoupler_esm45.a -c " " path_names
+      make $makeflags $openmpflag libcoupler_esm45.a
+      popd
 
-    #Make esm45 executable This does not work properly as a Makefile to build everything, it only works if all above libs are already made.
-    mkdir -p $exec_dir/esm45; pushd $exec_dir/esm45
-    ln -s ../coupler_esm45/coupler_main.o . #This is needed only for GNU type compilers
-    $srcdir/mkmf/bin/mkmf -t $mkmf_template -p esm45 -l "../coupler_esm45/libcoupler_esm45.a ../fv3/libfv3.a ../sis2/libsis2.a ../mom6/libmom6.a ../lm42/liblm42.a ../am42/libam42.a ../fms/libfms.a"
+      #Make esm45 executable This does not work properly as a Makefile to build everything, it only works if all above libs are already made.
+      mkdir -p $exec_dir/esm45; pushd $exec_dir/esm45
+      ln -s ../coupler_esm45/coupler_main.o . #This is needed only for GNU type compilers
+      $srcdir/mkmf/bin/mkmf -t $mkmf_template -p esm45 -l "../coupler_esm45/libcoupler_esm45.a ../fv3/libfv3.a ../sis2/libsis2.a ../mom6/libmom6.a ../lm42/liblm42.a ../am42/libam42.a ../fms/libfms.a"
 
-    make $makeflags $openmpflag esm45
+      make $makeflags $openmpflag esm45
+    elif [[ $flavor =~ "am45" ]] ; then
+      popd
+      ##Make ocean_slab lib
+      mkdir -p $exec_dir/ocean_slab
+      pushd $exec_dir/ocean_slab
+      rm -f path_names
+      $srcdir/mkmf/bin/list_paths $srcdir/ocean_slab/ $srcdir/ocean_BGC/generic_tracers/ocean_atm_chemical_fluxes_utils.F90
+      $srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms" -p libocean_slab.a  path_names
+
+
+      make $makeflags $openmpflag libocean_slab.a
+      if [ $? -ne 0 ]; then
+         echo "Could not build the ocean_slab library!"
+         exit 1
+      fi
+
+      popd
+      ##Make sis2 lib with ocean_slab
+      mkdir -p $exec_dir/sis2_slab
+      pushd $exec_dir/sis2_slab
+      rm -f path_names
+      compiler_options_sis2='-DUSE_FMS2_IO'
+      #Be careful not to include mom6 ocean_model which is in MOM6/config_src/drivers
+      $srcdir/mkmf/bin/list_paths $srcdir/SIS2/{config_src/dynamic,config_src/external/Icepack_interfaces,src}/ \
+                                  $srcdir/icebergs/src/ $srcdir/ice_param/ \
+                                  $srcdir/MOM6/config_src/{infra/FMS2,memory/dynamic_nonsymmetric}/ \
+                                  $srcdir/MOM6/config_src/external/{ODA_hooks,database_comms,stochastic_physics,MARBL,drifters,GFDL_ocean_BGC}/ \
+                                  $srcdir/MOM6/pkg/GSW-Fortran/{modules,toolbox}/ \
+                                  $srcdir/MOM6/src/{*,*/*}/
+      $srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms -I../ocean_slab " -p libsis2_slab.a -c "$compiler_options_sis2" path_names
+
+      make $makeflags  $openmpflag libsis2_slab.a
+      if [ $? -ne 0 ]; then
+         echo "Could not build the SIS2 with ocean_slab library!"
+         exit 1
+      fi
+
+      popd
+      mkdir -p $exec_dir/coupler_am45
+      pushd $exec_dir/coupler_am45
+      rm -f path_names
+      $srcdir/mkmf/bin/list_paths $srcdir/{FMScoupler/shared/,FMScoupler/full/}/
+      #
+      #compile and link
+      #
+      #$srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms -I../mom6 -I../sis2_slab -I../lm42 -I../am42 -I../fv3" -p esm45 -l "-L../fms -lfms -L../mom6 -lmom6 -L../sis2_slab -lsis2_slab -L../lm42 -llm42 -L../am42 -lam42 -L../fv3 -lfv3" -c " " path_names
+      #make $makeflags $openmpflag esm45
+      #exit 0
+      #
+      #Or just compile the coupler and link later
+      #
+      $srcdir/mkmf/bin/mkmf -t $mkmf_template -o "-I../fms -I../ocean_slab  -I../sis2_slab  -I../lm42 -I../am42 -I../fv3" -p libcoupler_am45.a -c " " path_names
+      make $makeflags $openmpflag libcoupler_am45.a
+      popd
+
+      #Make am45 executable This does not work properly as a Makefile to build everything, it only works if all above libs are already made.
+      mkdir -p $exec_dir/am45; pushd $exec_dir/am45
+      ln -s ../coupler_am45/coupler_main.o . #This is needed only for GNU type compilers
+      $srcdir/mkmf/bin/mkmf -t $mkmf_template -p am45 -l "../coupler_am45/libcoupler_am45.a ../fv3/libfv3.a ../sis2_slab/libsis2_slab.a ../ocean_slab/libocean_slab.a ../lm42/liblm42.a ../am42/libam42.a ../fms/libfms.a"
+
+      make $makeflags $openmpflag am45
+    fi
 fi
 
