@@ -1,10 +1,10 @@
-# A set of tools to help users build and run ESM4 using this repo 
+# A set of tools to help users build and run ESM4.5 using this repo 
 These are tools to help users build and run the model.
 
 ## Cloning
-To clone the ESM4 model please use the recursive option
+To clone the ESM4.5 model please use the recursive option
 ```bash
-git clone --recursive https://github.com/NOAA-GFDL/ESM4.git esm45_pubrel_branch
+git clone --recursive -b esm45_pubrel https://github.com/NOAA-GFDL/ESM4.git esm45_pubrel_branch
 ```
 
 ## Compiling
@@ -60,7 +60,7 @@ for running the model, and model input files in a folder called INPUT/.  There
 is also a directory named RESTART/ that should be empty at the beginning of
 each run. 
 
-There is a skeleton of a run script named [run/ESM4_run.sh](https://github.com/NOAA-GFDL/ESM4/blob/master/run/ESM4_run.sh).  You must update this
+There is a skeleton of a run script named [run/ESM4_run.sh](https://github.com/NOAA-GFDL/ESM4/blob/esm45_pubrel/run/ESM4_run.sh).  You must update this
 script to run the model.  Include a path to the work directory and the executable.
 You should also update the program you need to run the model on your system.  The
 default for this script is `srun`.

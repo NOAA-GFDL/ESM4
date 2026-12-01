@@ -1,10 +1,10 @@
 # Earth System Model 4.5
 
 ## What Is Included
-* [src]((https://github.com/NOAA-GFDL/ESM4/tree/esm45_pubrel/src) source code for the ESM4 model (all code is in submodules)
-* [exec]((https://github.com/NOAA-GFDL/ESM4/tree/esm45_pubrel/exec) Files to compile the code in a container
-* [run]((https://github.com/NOAA-GFDL/ESM4/tree/esm45_pubrel/run) Simple run script
-* [misc]((https://github.com/NOAA-GFDL/ESM4/tree/esm45_pubrel/misc) Miscellaneous tools to help users for build/run
+* [src](src) source code for the ESM4 model (all code is in submodules)
+* [exec](exec) Files to compile the code in a container
+* [run](run) Simple run script
+* [misc](misc) Miscellaneous tools to help users for build/run
 
 ## Cloning
 To clone the ESM4 model please use the recursive option
